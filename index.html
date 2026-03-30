@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="theme-color" content="#070707"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="AWD CRM"/>
+<title>AWD CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+/* ── AWD BRAND PALETTE ── */
+:root{
+  --bg:#070707;
+  --surface:#101010;
+  --surface2:#181818;
+  --surface3:#222222;
+  --border:#2c2c2c;
+  --border2:#3a3a3a;
+  --accent:#C8A04A;
+  --accent-dim:rgba(200,160,74,0.15);
+  --accent-border:rgba(200,160,74,0.3);
+  --text:#F5F2EC;
+  --muted:#78756E;
+  --muted2:#555250;
+  --success:#4DAF7C;
+  --warning:#E8A03A;
+  --danger:#E05252;
+  --info:#5B9BD5;
+  --sidebar:224px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ── LOGIN ── */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:var(--bg)}
+.login-wrap{width:100%;max-width:380px}
+.login-logo{font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:40px}
+.login-logo span{color:var(--accent)}
+.login-title{font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--muted);margin-bottom:36px}
+.login-label{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.login-input{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:11px 14px;font-size:14px;color:var(--text);outline:none;font-family:inherit;transition:border-color 0.15s;margin-bottom:14px}
+.login-input:focus{border-color:var(--accent)}
+.login-btn{width:100%;background:var(--accent);color:var(--bg);border:none;border-radius:8px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:0.5px;transition:opacity 0.15s;margin-top:6px;font-family:inherit}
+.login-btn:hover{opacity:0.88}
+.login-btn:disabled{opacity:0.5}
+.login-error{color:var(--danger);font-size:12px;margin-top:10px;min-height:18px}
+
+/* ── APP ── */
+#app{display:none}
+.sidebar{width:var(--sidebar);height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:200;transition:transform 0.22s}
+.sidebar-brand{padding:24px 20px 18px;border-bottom:1px solid var(--border)}
+.sidebar-brand-label{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.sidebar-brand-name{font-size:16px;font-weight:900;letter-spacing:-0.3px;color:var(--text)}
+.sidebar-brand-name span{color:var(--accent)}
+.nav-section{padding:16px 20px 4px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted2)}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 20px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all 0.12s;border-left:2px solid transparent}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-dim);color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.nav-icon{font-size:14px;width:17px;text-align:center;flex-shrink:0}
+.nav-count{margin-left:auto;font-size:10px;font-weight:600;color:var(--muted2);background:var(--surface2);padding:1px 6px;border-radius:99px}
+.sidebar-footer{padding:14px 20px;border-top:1px solid var(--border);margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+.sidebar-user{font-size:11px;color:var(--muted);font-weight:500}
+.logout-btn{background:none;border:none;color:var(--muted2);cursor:pointer;font-size:11px;padding:3px 7px;border-radius:5px;font-family:inherit;transition:all 0.12s}
+.logout-btn:hover{color:var(--danger);background:rgba(224,82,82,0.08)}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar);min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:54px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:100}
+.topbar-title{font-size:15px;font-weight:700;flex:1;letter-spacing:-0.2px}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;background:none;border:none}
+.hamburger span{display:block;width:18px;height:1.5px;background:var(--text);border-radius:2px}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px 12px;width:230px}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-size:12px;width:100%;font-family:inherit}
+.search-box input::placeholder{color:var(--muted2)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.12s;border:none;font-family:inherit;white-space:nowrap;letter-spacing:0.2px}
+.btn-primary{background:var(--accent);color:var(--bg)}
+.btn-primary:hover{opacity:0.88}
+.btn-ghost{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-xs{padding:3px 8px;font-size:10px}
+.btn-danger{background:rgba(224,82,82,0.1);color:var(--danger);border:1px solid rgba(224,82,82,0.2)}
+.btn-danger:hover{background:rgba(224,82,82,0.18)}
+
+/* ── CONTENT ── */
+.content{padding:24px;flex:1}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.stat-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.stat-val{font-size:24px;font-weight:800;letter-spacing:-0.5px;line-height:1}
+.stat-sub{font-size:10px;color:var(--muted);margin-top:5px}
+
+/* ── CARD ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.card-header{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card-title{font-size:13px;font-weight:700;flex:1;min-width:60px;letter-spacing:-0.2px}
+.filter-tabs{display:flex;gap:3px;flex-wrap:wrap}
+.ftab{padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);transition:all 0.12s;border:1px solid transparent}
+.ftab:hover{background:var(--surface2);color:var(--text)}
+.ftab.active{background:var(--accent-dim);color:var(--accent);border-color:var(--accent-border)}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:480px}
+th{padding:8px 14px;text-align:left;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);background:rgba(255,255,255,0.01);white-space:nowrap}
+td{padding:11px 14px;font-size:12px;border-bottom:1px solid rgba(44,44,44,0.6);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.012)}
+tr.row-click{cursor:pointer}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;white-space:nowrap;letter-spacing:0.3px}
+.b-gold{background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-border)}
+.b-green{background:rgba(77,175,124,0.12);color:var(--success)}
+.b-yellow{background:rgba(232,160,58,0.12);color:var(--warning)}
+.b-red{background:rgba(224,82,82,0.12);color:var(--danger)}
+.b-blue{background:rgba(91,155,213,0.12);color:var(--info)}
+.b-gray{background:rgba(120,117,110,0.12);color:var(--muted)}
+
+/* ── AVATAR ── */
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;font-size:11px}
+.av-gold{background:var(--accent-dim);color:var(--accent)}
+.av-green{background:rgba(77,175,124,0.15);color:var(--success)}
+.av-blue{background:rgba(91,155,213,0.15);color:var(--info)}
+.av-red{background:rgba(224,82,82,0.15);color:var(--danger)}
+.av-warm{background:rgba(232,160,58,0.15);color:var(--warning)}
+
+/* ── PIPELINE ── */
+.pipeline{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px}
+.pipe-col{min-width:190px;max-width:190px;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;flex-shrink:0}
+.pipe-head{padding:11px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
+.pipe-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.pipe-body{padding:9px;display:flex;flex-direction:column;gap:7px;min-height:50px}
+.lead-card{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:10px;cursor:pointer;transition:border-color 0.12s}
+.lead-card:hover{border-color:var(--accent)}
+.lc-name{font-size:12px;font-weight:700;margin-bottom:2px;line-height:1.3}
+.lc-co{font-size:10px;color:var(--muted)}
+.lc-val{font-size:11px;color:var(--success);font-weight:700;margin-top:5px}
+.lc-who{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:14px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:modalIn 0.16s ease}
+@keyframes modalIn{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{padding:17px 20px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--surface);z-index:2}
+.modal-head h2{font-size:15px;font-weight:800;flex:1;letter-spacing:-0.3px}
+.modal-x{cursor:pointer;color:var(--muted);font-size:20px;padding:2px 6px;border-radius:4px;transition:all 0.1s}
+.modal-x:hover{color:var(--text);background:var(--surface2)}
+.modal-body{padding:18px 20px;display:flex;flex-direction:column;gap:13px}
+.modal-foot{padding:13px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--surface)}
+
+/* ── FORM ── */
+.fg{display:flex;flex-direction:column;gap:5px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.flabel{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.finput,.fselect,.ftextarea{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 11px;font-size:12px;color:var(--text);outline:none;transition:border-color 0.12s;font-family:inherit;width:100%}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--accent)}
+.fselect option{background:var(--surface2);color:var(--text)}
+.ftextarea{resize:vertical;min-height:72px}
+.fdivider{border:none;border-top:1px solid var(--border);margin:4px 0}
+
+/* ── DETAIL ── */
+.detail-back{display:inline-flex;align-items:center;gap:5px;color:var(--muted);cursor:pointer;font-size:12px;margin-bottom:16px;transition:color 0.12s;font-weight:500}
+.detail-back:hover{color:var(--text)}
+.detail-layout{display:flex;gap:18px}
+.detail-main{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.detail-side{width:248px;flex-shrink:0;display:flex;flex-direction:column;gap:12px}
+.detail-hero{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;display:flex;align-items:center;gap:15px}
+.hero-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;flex-shrink:0}
+.hero-name{font-size:19px;font-weight:800;letter-spacing:-0.3px}
+.hero-sub{color:var(--muted);font-size:12px;margin-top:3px}
+.detail-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.dc-head{padding:10px 15px;border-bottom:1px solid var(--border);font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.dc-body{padding:14px 15px}
+.dfield{margin-bottom:11px}
+.dfield:last-child{margin-bottom:0}
+.dfield-label{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted2);margin-bottom:3px}
+.dfield-val{font-size:12px;line-height:1.5}
+.note-block{background:var(--surface2);border-radius:7px;padding:11px;border-left:2px solid var(--accent);font-size:12px;line-height:1.7;color:var(--text)}
+
+/* ── SETTINGS ── */
+.settings-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:20px}
+.stab{padding:10px 16px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all 0.12s}
+.stab:hover{color:var(--text)}
+.stab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.stab-panel{display:none}.stab-panel.active{display:block}
+.cf-section{margin-bottom:20px}
+.cf-section-title{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.cf-field-row{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface2);border-radius:7px;margin-bottom:6px}
+.cf-field-name{font-size:12px;font-weight:600;flex:1}
+.cf-field-type{font-size:10px;color:var(--muted);background:var(--surface3);padding:2px 7px;border-radius:4px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:10px 15px;font-size:12px;z-index:9999;animation:modalIn 0.16s ease;display:flex;align-items:center;gap:7px;box-shadow:0 8px 40px rgba(0,0,0,0.6)}
+.toast.success{border-color:rgba(77,175,124,0.4)}
+
+/* ── LOADING ── */
+.loading-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:5000;flex-direction:column;gap:14px}
+.spinner{width:28px;height:28px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:44px 16px;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty h3{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.empty p{font-size:11px}
+
+/* ── SIDEBAR OVERLAY ── */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:190}
+
+/* ── UTIL ── */
+.page{display:none}.page.active{display:block}
+.flex{display:flex;align-items:center}
+.gap-8{gap:8px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ── RESPONSIVE ── */
+@media(max-width:800px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .sb-overlay.open{display:block}.main{margin-left:0}
+  .hamburger{display:flex}.search-box{display:none}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .frow{grid-template-columns:1fr}.detail-layout{flex-direction:column}.detail-side{width:100%}
+  .content{padding:14px}.topbar{padding:0 14px}
+  .stat-val{font-size:20px}
+}
+
+
+/* REPORTS */
+.report-chart-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.rch-label{font-size:11px;color:var(--muted);width:140px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rch-track{flex:1;height:5px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.rch-fill{height:100%;border-radius:99px;transition:width 0.4s ease}
+.rch-val{font-size:11px;font-weight:700;min-width:56px;text-align:right;color:var(--text)}
+.rch-count{font-size:10px;color:var(--muted2);min-width:24px;text-align:right}
+.kpi-big{font-size:28px;font-weight:900;letter-spacing:-1px;line-height:1}
+/* FOLLOWUP */
+.fu-item{display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-bottom:1px solid rgba(44,44,44,0.5);cursor:pointer}
+.fu-item:last-child{border-bottom:none}
+.fu-item:hover{background:rgba(255,255,255,0.015)}
+.fu-overdue{border-left:2px solid var(--danger)}
+.fu-today{border-left:2px solid var(--warning)}
+.fu-upcoming{border-left:2px solid var(--success)}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-wrap">
+    <div class="login-logo">ALL WE DO <span>·</span> CRM</div>
+    <div class="login-title">Good to have you back.</div>
+    <div class="login-sub">Sign in to your workspace</div>
+    <label class="login-label">Email</label>
+    <input class="login-input" id="li-email" type="email" placeholder="you@allwedonow.com" autocomplete="email"/>
+    <label class="login-label">Password</label>
+    <input class="login-input" id="li-pass" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="login-btn" id="li-btn" onclick="doLogin()">SIGN IN</button>
+    <div class="login-error" id="li-err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="sb-overlay" id="sb-overlay" onclick="closeSB()"></div>
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-label">All We Do</div>
+      <div class="sidebar-brand-name">AWD <span>CRM</span></div>
+    </div>
+    <div class="sidebar-nav" style="flex:1;overflow-y:auto">
+      <div class="nav-section">Workspace</div>
+      <div class="nav-item active" onclick="nav('dashboard');closeSB()"><span class="nav-icon">⚡</span>Dashboard</div>
+      <div class="nav-item" onclick="nav('contacts');closeSB()"><span class="nav-icon">👥</span>Contacts<span class="nav-count" id="nc-contacts">0</span></div>
+      <div class="nav-item" onclick="nav('leads');closeSB()"><span class="nav-icon">🎯</span>Leads<span class="nav-count" id="nc-leads">0</span></div>
+      <div class="nav-item" onclick="nav('talent');closeSB()"><span class="nav-icon">⭐</span>Talent<span class="nav-count" id="nc-talent">0</span></div>
+      <div class="nav-item" onclick="nav('projects');closeSB()"><span class="nav-icon">🎬</span>Shows &amp; Projects<span class="nav-count" id="nc-projects">0</span></div>
+      <div class="nav-item" onclick="nav('events');closeSB()"><span class="nav-icon">📅</span>Events<span class="nav-count" id="nc-events">0</span></div>
+      <div class="nav-item" onclick="nav('reports');closeSB()"><span class="nav-icon">📊</span>Reports</div>
+      <div class="nav-section">System</div>
+      <div class="nav-item" onclick="nav('settings');closeSB()"><span class="nav-icon">⚙️</span>Settings</div>
+    </div>
+    <div class="sidebar-footer">
+      <span class="sidebar-user" id="su-label">Hayz &amp; Eslea</span>
+      <button class="logout-btn" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="hamburger" onclick="openSB()"><span></span><span></span><span></span></button>
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="search-box"><span style="color:var(--muted2);font-size:12px">⌕</span><input id="gsearch" placeholder="Search..." oninput="doSearch(this.value)"/></div>
+      <button class="btn btn-primary" onclick="openAdd()">+ Add</button>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page active">
+        <div class="stats-row" id="stats"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+          <div class="card"><div class="card-header"><div class="card-title">Recent Contacts</div></div><div id="d-contacts"></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Active Leads</div></div><div id="d-leads"></div></div>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title">Shows &amp; Projects</div></div><div id="d-projects"></div></div>
+        <div class="card" style="margin-top:16px"><div class="card-header"><div class="card-title">⏰ Follow-ups Due</div></div><div id="d-followups"></div></div>
+      </div>
+
+      <!-- CONTACTS -->
+      <div id="page-contacts" class="page">
+        <div id="contacts-list">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Contacts</div>
+              <div class="filter-tabs">
+                <div class="ftab active" onclick="fcont('all',this)">All</div>
+                <div class="ftab" onclick="fcont('Client',this)">Clients</div>
+                <div class="ftab" onclick="fcont('Partner',this)">Partners</div>
+                <div class="ftab" onclick="fcont('Press',this)">Press</div>
+                <div class="ftab" onclick="fcont('Other',this)">Other</div>
+              </div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Name</th><th>Role / Company</th><th>Type</th><th>Project</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody id="cont-tbody"></tbody></table></div>
+          </div>
+        </div>
+        <div id="contact-detail" style="display:none"></div>
+      </div>
+
+      <!-- LEADS -->
+      <div id="page-leads" class="page">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          <div class="filter-tabs">
+            <div class="ftab active" onclick="setLeadView('kanban',this)">🗂 Pipeline</div>
+            <div class="ftab" onclick="setLeadView('table',this)">📋 Table</div>
+          </div>
+        </div>
+        <div id="leads-kanban"></div>
+        <div id="leads-table" style="display:none">
+          <div class="card">
+            <div class="card-header"><div class="card-title">All Leads</div></div>
+            <div class="table-wrap"><table><thead><tr><th>Lead</th><th>Company</th><th>Type</th><th>Stage</th><th>Value</th><th>Owner</th><th></th></tr></thead><tbody id="leads-tbody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TALENT -->
+      <div id="page-talent" class="page">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Talent Roster</div>
+            <div class="filter-tabs">
+              <div class="ftab active" onclick="ftalent('all',this)">All</div>
+              <div class="ftab" onclick="ftalent('Actor',this)">Actors</div>
+              <div class="ftab" onclick="ftalent('Musician',this)">Musicians</div>
+              <div class="ftab" onclick="ftalent('Designer',this)">Designers</div>
+              <div class="ftab" onclick="ftalent('Potential Hire',this)">Hires</div>
+              <div class="ftab" onclick="ftalent('Presenter',this)">Presenters</div>
+              <div class="ftab" onclick="ftalent('Other',this)">Other</div>
+            </div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Category</th><th>Skills</th><th>Location</th><th>Status</th><th></th></tr></thead><tbody id="talent-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- PROJECTS / SHOWS -->
+      <div id="page-projects" class="page">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Shows &amp; Projects</div>
+            <div class="filter-tabs">
+              <div class="ftab active" onclick="fproj('all',this)">All</div>
+              <div class="ftab" onclick="fproj('Show',this)">Shows</div>
+              <div class="ftab" onclick="fproj('Client',this)">Clients</div>
+              <div class="ftab" onclick="fproj('Personal Brand',this)">Personal</div>
+              <div class="ftab" onclick="fproj('Campaign',this)">Campaigns</div>
+            </div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Owner</th><th>Status</th><th>Notes</th><th></th></tr></thead><tbody id="projects-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- EVENTS -->
+      <div id="page-events" class="page">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Events &amp; Opportunities</div>
+            <div class="filter-tabs">
+              <div class="ftab active" onclick="fevents('all',this)">All</div>
+              <div class="ftab" onclick="fevents('Networking',this)">Networking</div>
+              <div class="ftab" onclick="fevents('Show',this)">Shows</div>
+              <div class="ftab" onclick="fevents('Conference',this)">Conferences</div>
+              <div class="ftab" onclick="fevents('Podcast',this)">Podcasts</div>
+            </div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Event</th><th>Type</th><th>Date</th><th>Location</th><th>Status</th><th></th></tr></thead><tbody id="events-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div id="page-reports" class="page">
+        <div id="report-kpis" class="stats-row" style="grid-template-columns:repeat(4,1fr)"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+          <div class="card"><div class="card-header"><div class="card-title">Pipeline by Stage</div></div><div id="chart-stage"></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Pipeline by Project / Show</div></div><div id="chart-project"></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+          <div class="card"><div class="card-header"><div class="card-title">Pipeline by Owner</div></div><div id="chart-owner"></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Talent Breakdown</div></div><div id="chart-talent"></div></div>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title">⏰ Follow-ups</div></div><div id="chart-followups"></div></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="page-settings" class="page">
+        <div style="max-width:580px">
+          <div class="settings-tabs">
+            <div class="stab active" onclick="showStab('team',this)">Team</div>
+            <div class="stab" onclick="showStab('custom-fields',this)">Custom Fields</div>
+            <div class="stab" onclick="showStab('integrations',this)">Integrations</div>
+            <div class="stab" onclick="showStab('data',this)">Data</div>
+            <div class="stab" onclick="showStab('status',this)">System</div>
+          </div>
+
+          <div id="stab-team" class="stab-panel active">
+            <div class="card">
+              <div class="dc-body">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)">
+                  <div class="av av-gold" style="width:36px;height:36px;font-size:13px">H</div>
+                  <div><div style="font-weight:700;font-size:13px">Hayz</div><div style="font-size:11px;color:var(--muted)">Admin · AWD</div></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px">
+                  <div class="av av-green" style="width:36px;height:36px;font-size:13px">E</div>
+                  <div><div style="font-weight:700;font-size:13px">Eslea</div><div style="font-size:11px;color:var(--muted)">Admin · AWD</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="stab-custom-fields" class="stab-panel">
+            <p style="font-size:12px;color:var(--muted);margin-bottom:18px;line-height:1.6">Add custom fields to any section. They appear in every add/edit form and detail view, and travel with your data on export.</p>
+            <div id="cf-sections"></div>
+            <button class="btn btn-ghost" onclick="openAddFieldModal()" style="margin-top:8px">+ Add Custom Field</button>
+          </div>
+
+          <div id="stab-integrations" class="stab-panel">
+            <div class="card" style="margin-bottom:14px">
+              <div class="dc-head" style="display:flex;align-items:center;gap:8px">
+                <span>🔗</span> ClickUp Sync
+                <span style="font-size:10px;color:var(--muted);font-weight:400;margin-left:auto" id="cu-status-badge"></span>
+              </div>
+              <div class="dc-body" style="display:flex;flex-direction:column;gap:10px">
+                <p style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:4px">Two-way sync between AWD CRM and your ClickUp workspace. Leads you create here push to ClickUp automatically. Pull to import tasks from ClickUp into the CRM.</p>
+                <div class="fg"><label class="flabel">ClickUp API Token</label><input class="finput" id="cu-token" type="password" placeholder="pk_xxxxxxxxxxxxxxxx" oninput="cuTokenChanged()"/></div>
+                <div class="fg"><label class="flabel">Leads List ID</label><input class="finput" id="cu-list-id" placeholder="e.g. 901521302727"/><div style="font-size:10px;color:var(--muted2);margin-top:4px">Find it in your ClickUp list URL: app.clickup.com/t/&lt;workspace&gt;/v/li/<strong>LIST_ID</strong></div></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn btn-primary btn-sm" onclick="saveClickUpSettings()">Save ClickUp Config</button>
+                  <button class="btn btn-ghost btn-sm" id="cu-sync-btn" onclick="syncFromClickUp()">⬇ Pull from ClickUp</button>
+                  <button class="btn btn-ghost btn-sm" id="cu-test-btn" onclick="testClickUpConn()">Test Connection</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="stab-data" class="stab-panel">
+            <div class="card">
+              <div class="dc-body" style="display:flex;flex-direction:column;gap:9px">
+                <button class="btn btn-ghost" onclick="exportJSON()">📤 Export as JSON (full backup)</button>
+                <button class="btn btn-ghost" onclick="exportCSV()">📊 Export as CSV (for spreadsheets)</button>
+                <button class="btn btn-ghost" onclick="doImport()">📥 Import from JSON</button>
+                <hr class="fdivider"/>
+                <button class="btn btn-danger" onclick="clearAll()">🗑 Clear All Data</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="stab-status" class="stab-panel">
+            <div class="card">
+              <div class="dc-body" style="font-size:12px;color:var(--muted);line-height:1.8" id="sys-status">Checking connection...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal" style="display:none" onclick="closeMBG(event)">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modal-title">Add</h2><span class="modal-x" onclick="closeModal()">×</span></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modal-save" onclick="doSave()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="display:none" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ╔══════════════════════════════════════════════╗
+// ║  FILL THESE IN WITH YOUR SUPABASE DETAILS   ║
+// ╚══════════════════════════════════════════════╝
+const SURL = 'YOUR_SUPABASE_PROJECT_URL';
+const SKEY = 'YOUR_SUPABASE_ANON_KEY';
+// ════════════════════════════════════════════════
+
+const { createClient } = supabase;
+const db = createClient(SURL, SKEY);
+
+// ── CACHE ──────────────────────────────────────
+const C = { contacts:[], leads:[], talent:[], projects:[], events:[] };
+let customFields = { contacts:[], leads:[], talent:[], events:[], projects:[] };
+
+// ── CLICKUP CONFIG ─────────────────────────────
+const CU_API = 'https://api.clickup.com/api/v2';
+let cuToken = '';
+let cuListId = '';
+
+// ── UTILS ──────────────────────────────────────
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2); }
+const avCols = ['av-gold','av-green','av-blue','av-red','av-warm'];
+function avc(n){ return avCols[(n||'').charCodeAt(0)%avCols.length]; }
+function ini(n){ return (n||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function curr(v){ return '£'+(parseFloat(v||0)).toLocaleString(); }
+function fmtDate(d){ if(!d)return '—'; try{ return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); }catch{return d;} }
+function projectName(id){ return C.projects.find(p=>p.id===id)?.name||''; }
+
+// ── BADGES ─────────────────────────────────────
+function typeBadge(t){ const m={Client:'b-green',Partner:'b-blue',Press:'b-yellow',Talent:'b-gold',Other:'b-gray'}; return `<span class="badge ${m[t]||'b-gray'}">${t||'—'}</span>`; }
+function stageBadge(s){ const m={New:'b-gray',Contacted:'b-blue',Meeting:'b-yellow',Proposal:'b-gold',Won:'b-green',Lost:'b-red'}; return `<span class="badge ${m[s]||'b-gray'}">${s}</span>`; }
+function statusBadge(s){ const m={Active:'b-green',Warm:'b-yellow',Cold:'b-gray',Inactive:'b-red',Available:'b-green',Interested:'b-yellow',Booked:'b-blue',Going:'b-green',Attended:'b-blue',Potential:'b-yellow',Cancelled:'b-red','In Progress':'b-yellow',Live:'b-green',Paused:'b-gray',Complete:'b-blue'}; return `<span class="badge ${m[s]||'b-gray'}">${s||'—'}</span>`; }
+function catBadge(c){ const m={Actor:'b-gold',Musician:'b-blue',Designer:'b-green','Potential Hire':'b-yellow',Presenter:'b-red',Other:'b-gray'}; return `<span class="badge ${m[c]||'b-gray'}">${c||'—'}</span>`; }
+function projTypeBadge(t){ const m={Show:'b-gold',Client:'b-blue','Personal Brand':'b-green',Campaign:'b-yellow',Other:'b-gray'}; return `<span class="badge ${m[t]||'b-gray'}">${t||'—'}</span>`; }
+function leadTypeBadge(t){ const m={'Brand Deal':'b-gold','Client Project':'b-blue','Sponsorship':'b-yellow','New Business':'b-green',Other:'b-gray'}; return `<span class="badge ${m[t]||'b-gray'}">${t||'—'}</span>`; }
+
+// ── DB ─────────────────────────────────────────
+async function loadAll(){
+  const tables = ['contacts','leads','talent','projects','events'];
+  const results = await Promise.all(tables.map(t=>db.from(t).select('*').order('created',{ascending:false})));
+  tables.forEach((t,i)=>{ C[t]=results[i].data||[]; });
+  // load custom fields config
+  const {data:cfData} = await db.from('settings').select('value').eq('key','custom_fields').single();
+  if(cfData?.value) customFields = {...customFields,...cfData.value};
+  updateCounts();
+}
+async function dbIns(t,r){ const {data,e}=await db.from(t).insert(r).select(); if(e){toast('Error: '+e.message);return null;} return data?.[0]; }
+async function dbUpd(t,id,u){ const {error:e}=await db.from(t).update(u).eq('id',id); if(e)toast('Error: '+e.message); return !e; }
+async function dbDel(t,id){ const {error:e}=await db.from(t).delete().eq('id',id); if(e)toast('Error: '+e.message); return !e; }
+async function saveCustomFields(){ await db.from('settings').upsert({key:'custom_fields',value:customFields}); }
+
+// ── AUTH ───────────────────────────────────────
+async function doLogin(){
+  const email=document.getElementById('li-email').value.trim();
+  const pass=document.getElementById('li-pass').value;
+  const err=document.getElementById('li-err');
+  const btn=document.getElementById('li-btn');
+  err.textContent='';
+  if(!email||!pass){err.textContent='Enter your email and password.';return;}
+  btn.textContent='...'; btn.disabled=true;
+  const {error}=await db.auth.signInWithPassword({email,password:pass});
+  btn.textContent='SIGN IN'; btn.disabled=false;
+  if(error){err.textContent=error.message;return;}
+  await boot();
+}
+async function doLogout(){ await db.auth.signOut(); document.getElementById('app').style.display='none'; document.getElementById('login-screen').style.display='flex'; document.getElementById('li-pass').value=''; }
+
+// ── BOOT ───────────────────────────────────────
+async function boot(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  showLoading();
+  await loadAll();
+  await loadClickUpSettings();
+  hideLoading();
+  const {data:{user}}=await db.auth.getUser();
+  if(user) document.getElementById('su-label').textContent=user.email.split('@')[0];
+  nav('dashboard');
+  checkStatus();
+}
+
+function showLoading(){
+  let el=document.getElementById('loading-screen');
+  if(!el){el=document.createElement('div');el.id='loading-screen';el.className='loading-screen';el.innerHTML='<div class="spinner"></div><div class="loading-label">Loading AWD CRM</div>';document.body.appendChild(el);}
+  el.style.display='flex';
+}
+function hideLoading(){ const el=document.getElementById('loading-screen'); if(el)el.style.display='none'; }
+
+async function checkStatus(){
+  const {data,error}=await db.from('contacts').select('id').limit(1);
+  const el=document.getElementById('sys-status'); if(!el)return;
+  el.innerHTML=error
+    ?`<span style="color:var(--danger)">⚠ Database error: ${error.message}</span><br/>Check your Supabase URL and key in the HTML file.`
+    :`<span style="color:var(--success)">✓ Connected to Supabase</span><br/>Data syncs instantly across all devices when online.<br/><br/><span style="color:var(--muted)">AWD CRM v2.0 · Built for Hayz &amp; Eslea</span>`;
+}
+
+// ── COUNTS ─────────────────────────────────────
+function updateCounts(){
+  ['contacts','leads','talent','projects','events'].forEach(k=>{
+    const el=document.getElementById('nc-'+k); if(el) el.textContent=C[k].length;
+  });
+}
+
+// ── NAV ────────────────────────────────────────
+let curPage='dashboard';
+function nav(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const titles={dashboard:'Dashboard',contacts:'Contacts',leads:'Leads',talent:'Talent',projects:'Shows & Projects',events:'Events',settings:'Settings'};
+  document.getElementById('page-title').textContent=titles[page]||page;
+  const ni=document.querySelectorAll('.nav-item');
+  ni.forEach(n=>{ if(n.textContent.trim().toLowerCase().startsWith(page==='dashboard'?'dash':page==='projects'?'show':page)) n.classList.add('active'); });
+  curPage=page;
+  if(page==='contacts') showContList();
+  if(page==='settings') renderCFSettings();
+  renderPage(page);
+}
+function renderPage(p){
+  const fn={dashboard:renderDash,contacts:renderContacts,leads:renderLeads,talent:renderTalent,projects:renderProjects,events:renderEvents,reports:renderReports};
+  if(fn[p]) fn[p]();
+}
+
+// ── SIDEBAR ────────────────────────────────────
+function openSB(){ document.getElementById('sidebar').classList.add('open'); document.getElementById('sb-overlay').classList.add('open'); }
+function closeSB(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('sb-overlay').classList.remove('open'); }
+
+// ── DASHBOARD ──────────────────────────────────
+function renderDash(){
+  const hot=C.leads.filter(l=>l.stage==='Proposal'||l.stage==='Meeting');
+  const pv=C.leads.reduce((s,l)=>s+(parseFloat(l.value)||0),0);
+  document.getElementById('stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Contacts</div><div class="stat-val">${C.contacts.length}</div><div class="stat-sub">In your network</div></div>
+    <div class="stat-card"><div class="stat-label">Leads</div><div class="stat-val">${C.leads.length}</div><div class="stat-sub">${hot.length} active</div></div>
+    <div class="stat-card"><div class="stat-label">Talent</div><div class="stat-val">${C.talent.length}</div><div class="stat-sub">${C.talent.filter(t=>t.status==='Available').length} available</div></div>
+    <div class="stat-card"><div class="stat-label">Projects</div><div class="stat-val">${C.projects.length}</div><div class="stat-sub">${C.projects.filter(p=>p.status==='Live'||p.status==='In Progress').length} active</div></div>
+    <div class="stat-card"><div class="stat-label">Pipeline</div><div class="stat-val" style="color:var(--accent)">${curr(pv)}</div><div class="stat-sub">Total value</div></div>
+  `;
+  document.getElementById('d-contacts').innerHTML=C.contacts.slice(0,5).length?`<table><tbody>${C.contacts.slice(0,5).map(c=>`<tr class="row-click" onclick="viewContact('${c.id}')"><td><div class="flex gap-8"><div class="av ${avc(c.name)}" style="width:28px;height:28px">${ini(c.name)}</div><div><div style="font-weight:600;font-size:12px">${c.name}</div><div style="font-size:10px;color:var(--muted)">${c.company||''}</div></div></div></td><td>${typeBadge(c.type)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty"><div class="empty-icon">👥</div><h3>No contacts</h3></div>';
+  document.getElementById('d-leads').innerHTML=hot.length?`<table><tbody>${hot.slice(0,5).map(l=>`<tr onclick="openEdit('lead','${l.id}')" style="cursor:pointer"><td><div style="font-weight:600;font-size:12px">${l.name}</div><div style="font-size:10px;color:var(--muted)">${l.company||''}</div></td><td>${stageBadge(l.stage)}</td><td style="color:var(--success);font-weight:700;font-size:12px">${curr(l.value)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty"><p>No active leads</p></div>';
+  document.getElementById('d-projects').innerHTML=C.projects.length?`<table><tbody>${C.projects.slice(0,6).map(p=>`<tr onclick="openEdit('project','${p.id}')" style="cursor:pointer"><td style="font-weight:600;font-size:12px">${p.name}</td><td>${projTypeBadge(p.type)}</td><td style="font-size:11px;color:var(--muted)">${p.owner||'—'}</td><td>${statusBadge(p.status)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty" style="padding:24px"><p>No projects yet</p></div>';
+  renderDashFollowups();
+}
+
+
+// ── REPORTS ────────────────────────────────────
+function getFollowups(){
+  const today=new Date().toISOString().slice(0,10);
+  const items=[];
+  C.contacts.forEach(c=>{ if(c.followup_date){ items.push({type:'contact',id:c.id,name:c.name,date:c.followup_date,note:c.followup_note||''}); } });
+  C.leads.forEach(l=>{ if(l.followup_date){ items.push({type:'lead',id:l.id,name:l.name,date:l.followup_date,note:l.followup_note||''}); } });
+  return items.sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+function fuClass(date){
+  const today=new Date().toISOString().slice(0,10);
+  if(date<today) return 'fu-overdue';
+  if(date===today) return 'fu-today';
+  return 'fu-upcoming';
+}
+
+function fuLabel(date){
+  const today=new Date().toISOString().slice(0,10);
+  if(date<today) return `<span style="color:var(--danger);font-size:10px;font-weight:700">OVERDUE</span>`;
+  if(date===today) return `<span style="color:var(--warning);font-size:10px;font-weight:700">TODAY</span>`;
+  return `<span style="color:var(--success);font-size:10px;font-weight:700">${fmtDate(date)}</span>`;
+}
+
+function renderFollowupsReport(){
+  const el=document.getElementById('chart-followups'); if(!el)return;
+  const items=getFollowups();
+  el.innerHTML=items.length?`<div>${items.map(f=>`<div class="fu-item ${fuClass(f.date)}" onclick="openEdit('${f.type}','${f.id}')"><div style="flex:1"><div style="font-weight:600;font-size:12px">${f.name}</div><div style="font-size:11px;color:var(--muted)">${f.note||'—'}</div></div><div style="text-align:right">${fuLabel(f.date)}<div style="font-size:10px;color:var(--muted2);margin-top:2px">${f.type}</div></div></div>`).join('')}</div>`:'<div class="empty" style="padding:24px"><div class="empty-icon">✓</div><h3>All clear</h3><p>No follow-ups due</p></div>';
+}
+
+function renderDashFollowups(){
+  const el=document.getElementById('d-followups'); if(!el)return;
+  const today=new Date().toISOString().slice(0,10);
+  const due=getFollowups().filter(f=>f.date<=today).slice(0,5);
+  const upcoming=getFollowups().filter(f=>f.date>today).slice(0,3);
+  const all=[...due,...upcoming];
+  el.innerHTML=all.length?`<div>${all.map(f=>`<div class="fu-item ${fuClass(f.date)}" onclick="openEdit('${f.type}','${f.id}')"><div style="flex:1"><div style="font-weight:600;font-size:12px">${f.name}</div><div style="font-size:11px;color:var(--muted)">${f.note||'—'}</div></div><div style="text-align:right">${fuLabel(f.date)}</div></div>`).join('')}</div>`:'<div class="empty" style="padding:24px"><p style="font-size:12px">No follow-ups set</p></div>';
+}
+
+function renderReports(){
+  const open=C.leads.filter(l=>l.stage!=='Won'&&l.stage!=='Lost');
+  const won=C.leads.filter(l=>l.stage==='Won');
+  const closed=C.leads.filter(l=>l.stage==='Won'||l.stage==='Lost');
+  const pipeVal=open.reduce((s,l)=>s+(parseFloat(l.value)||0),0);
+  const wonVal=won.reduce((s,l)=>s+(parseFloat(l.value)||0),0);
+  const winRate=closed.length?Math.round(won.length/closed.length*100):0;
+  const avgDeal=open.length?Math.round(pipeVal/open.length):0;
+  const kpi=document.getElementById('report-kpis');
+  if(kpi) kpi.innerHTML=`
+    <div class="stat-card"><div class="stat-label">Open Pipeline</div><div class="kpi-big" style="color:var(--accent)">${curr(pipeVal)}</div><div class="stat-sub">${open.length} open leads</div></div>
+    <div class="stat-card"><div class="stat-label">Won Revenue</div><div class="kpi-big" style="color:var(--success)">${curr(wonVal)}</div><div class="stat-sub">${won.length} deals closed</div></div>
+    <div class="stat-card"><div class="stat-label">Win Rate</div><div class="kpi-big">${winRate}<span style="font-size:16px;color:var(--muted)">%</span></div><div class="stat-sub">${closed.length} closed total</div></div>
+    <div class="stat-card"><div class="stat-label">Avg Deal Size</div><div class="kpi-big">${curr(avgDeal)}</div><div class="stat-sub">Open leads</div></div>
+  `;
+  // Pipeline by stage
+  const stageEl=document.getElementById('chart-stage');
+  if(stageEl){
+    const STAGES_R=['New','Contacted','Meeting','Proposal','Won','Lost'];
+    const stageColors={New:'var(--muted)',Contacted:'var(--info)',Meeting:'var(--warning)',Proposal:'var(--accent)',Won:'var(--success)',Lost:'var(--danger)'};
+    const maxV=Math.max(...STAGES_R.map(s=>C.leads.filter(l=>l.stage===s).reduce((a,l)=>a+(parseFloat(l.value)||0),0)),1);
+    stageEl.innerHTML=`<div class="dc-body">${STAGES_R.map(s=>{
+      const sl=C.leads.filter(l=>l.stage===s);
+      const sv=sl.reduce((a,l)=>a+(parseFloat(l.value)||0),0);
+      const pct=Math.round(sv/maxV*100);
+      return `<div class="report-chart-row"><div class="rch-label">${s}</div><div class="rch-track"><div class="rch-fill" style="width:${pct}%;background:${stageColors[s]}"></div></div><div class="rch-val">${curr(sv)}</div><div class="rch-count">${sl.length}</div></div>`;
+    }).join('')}</div>`;
+  }
+  // Pipeline by project
+  const projEl=document.getElementById('chart-project');
+  if(projEl){
+    const projData=C.projects.map(p=>{
+      const pl=C.leads.filter(l=>l.project_id===p.id);
+      return {name:p.name,count:pl.length,value:pl.reduce((a,l)=>a+(parseFloat(l.value)||0),0)};
+    }).filter(p=>p.count>0).sort((a,b)=>b.value-a.value);
+    const maxPV=Math.max(...projData.map(p=>p.value),1);
+    projEl.innerHTML=projData.length?`<div class="dc-body">${projData.map(p=>`<div class="report-chart-row"><div class="rch-label">${p.name}</div><div class="rch-track"><div class="rch-fill" style="width:${Math.round(p.value/maxPV*100)}%;background:var(--accent)"></div></div><div class="rch-val">${curr(p.value)}</div><div class="rch-count">${p.count}</div></div>`).join('')}</div>`:'<div class="empty" style="padding:24px"><p>Link leads to projects to see this chart</p></div>';
+  }
+  // By owner
+  const ownerEl=document.getElementById('chart-owner');
+  if(ownerEl){
+    const owners=['Hayz','Eslea','Both'];
+    const maxOV=Math.max(...owners.map(o=>C.leads.filter(l=>l.owner===o).reduce((a,l)=>a+(parseFloat(l.value)||0),0)),1);
+    ownerEl.innerHTML=`<div class="dc-body">${owners.map(o=>{
+      const ol=C.leads.filter(l=>l.owner===o);
+      const ov=ol.reduce((a,l)=>a+(parseFloat(l.value)||0),0);
+      return `<div class="report-chart-row"><div class="rch-label">${o}</div><div class="rch-track"><div class="rch-fill" style="width:${Math.round(ov/maxOV*100)}%;background:var(--info)"></div></div><div class="rch-val">${curr(ov)}</div><div class="rch-count">${ol.length}</div></div>`;
+    }).join('')}</div>`;
+  }
+  // Talent breakdown
+  const talentEl=document.getElementById('chart-talent');
+  if(talentEl){
+    const cats=['Actor','Musician','Designer','Potential Hire','Presenter','Other'];
+    const maxTC=Math.max(...cats.map(c=>C.talent.filter(t=>t.category===c).length),1);
+    const catColors={Actor:'var(--accent)',Musician:'var(--info)',Designer:'var(--success)','Potential Hire':'var(--warning)',Presenter:'var(--danger)',Other:'var(--muted)'};
+    talentEl.innerHTML=`<div class="dc-body">${cats.filter(c=>C.talent.filter(t=>t.category===c).length>0).map(c=>{
+      const n=C.talent.filter(t=>t.category===c).length;
+      const avail=C.talent.filter(t=>t.category===c&&t.status==='Available').length;
+      return `<div class="report-chart-row"><div class="rch-label">${c}</div><div class="rch-track"><div class="rch-fill" style="width:${Math.round(n/maxTC*100)}%;background:${catColors[c]}"></div></div><div class="rch-val">${n} total</div><div class="rch-count">${avail} avail</div></div>`;
+    }).join('')||'<div style="color:var(--muted);font-size:12px;padding:4px">No talent added yet</div>'}</div>`;
+  }
+  // Follow-ups
+  renderFollowupsReport();
+}
+
+// ── CONTACTS ───────────────────────────────────
+let cFilt='all';
+function fcont(f,el){ cFilt=f; document.querySelectorAll('#page-contacts .ftab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); renderContacts(); }
+function showContList(){ document.getElementById('contacts-list').style.display=''; document.getElementById('contact-detail').style.display='none'; }
+
+function renderContacts(data){
+  let rows=data||C.contacts;
+  if(cFilt!=='all') rows=rows.filter(c=>c.type===cFilt);
+  const tb=document.getElementById('cont-tbody'); if(!tb)return;
+  tb.innerHTML=rows.length?rows.map(c=>`
+    <tr class="row-click" onclick="viewContact('${c.id}')">
+      <td><div class="flex gap-8"><div class="av ${avc(c.name)}" style="width:28px;height:28px">${ini(c.name)}</div><div style="font-weight:600">${c.name}</div></div></td>
+      <td><div style="font-size:12px">${c.role||'—'}</div><div style="font-size:10px;color:var(--muted)">${c.company||''}</div></td>
+      <td>${typeBadge(c.type)}</td>
+      <td style="font-size:11px;color:var(--muted)">${projectName(c.project_id)||'—'}</td>
+      <td style="font-size:11px">${c.email?`<a href="mailto:${c.email}">${c.email}</a>`:'—'}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td><button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openEdit('contact','${c.id}')">Edit</button></td>
+    </tr>`).join(''):`<tr><td colspan="7"><div class="empty"><div class="empty-icon">👥</div><h3>No contacts yet</h3><p>Hit + Add to start building your network</p></div></td></tr>`;
+}
+
+function viewContact(id){
+  const c=C.contacts.find(x=>x.id===id); if(!c)return;
+  document.getElementById('contacts-list').style.display='none';
+  const dv=document.getElementById('contact-detail');
+  dv.style.display='';
+  const cfRows=renderCFValues('contacts',c);
+  dv.innerHTML=`
+    <div class="detail-back" onclick="showContList();renderContacts()">← Back</div>
+    <div class="detail-layout">
+      <div class="detail-main">
+        <div class="detail-hero">
+          <div class="hero-av ${avc(c.name)}">${ini(c.name)}</div>
+          <div><div class="hero-name">${c.name}</div><div class="hero-sub">${[c.role,c.company].filter(Boolean).join(' · ')||'—'}</div></div>
+          <div style="margin-left:auto;display:flex;gap:7px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="openEdit('contact','${c.id}')">Edit</button>
+            <button class="btn btn-danger btn-xs" onclick="delRecord('contact','${c.id}')">Delete</button>
+          </div>
+        </div>
+        ${c.notes?`<div class="card"><div class="dc-head">Notes</div><div class="dc-body"><div class="note-block">${c.notes}</div></div></div>`:''}
+        ${cfRows?`<div class="card"><div class="dc-head">Custom Fields</div><div class="dc-body">${cfRows}</div></div>`:''}
+      </div>
+      <div class="detail-side">
+        <div class="detail-card">
+          <div class="dc-head">Details</div>
+          <div class="dc-body">
+            <div class="dfield"><div class="dfield-label">Type</div><div>${typeBadge(c.type)}</div></div>
+            <div class="dfield"><div class="dfield-label">Status</div><div>${statusBadge(c.status)}</div></div>
+            ${projectName(c.project_id)?`<div class="dfield"><div class="dfield-label">Project/Show</div><div class="dfield-val">${projectName(c.project_id)}</div></div>`:''}
+            <div class="dfield"><div class="dfield-label">Email</div><div class="dfield-val">${c.email?`<a href="mailto:${c.email}">${c.email}</a>`:'—'}</div></div>
+            <div class="dfield"><div class="dfield-label">Phone</div><div class="dfield-val">${c.phone||'—'}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── LEADS ──────────────────────────────────────
+const STAGES=['New','Contacted','Meeting','Proposal','Won','Lost'];
+const sdot={New:'var(--muted)',Contacted:'var(--info)',Meeting:'var(--warning)',Proposal:'var(--accent)',Won:'var(--success)',Lost:'var(--danger)'};
+let leadView='kanban';
+function setLeadView(v,el){ leadView=v; document.querySelectorAll('#page-leads .ftab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); document.getElementById('leads-kanban').style.display=v==='kanban'?'':'none'; document.getElementById('leads-table').style.display=v==='table'?'':'none'; renderLeads(); }
+function renderLeads(){
+  if(leadView==='kanban'){
+    document.getElementById('leads-kanban').innerHTML=`<div class="pipeline">${STAGES.map(s=>{
+      const sl=C.leads.filter(l=>l.stage===s);
+      return `<div class="pipe-col"><div class="pipe-head"><div class="pipe-dot" style="background:${sdot[s]}"></div>${s}<span style="margin-left:auto;color:var(--muted2);font-size:10px">${sl.length}</span></div><div class="pipe-body">${sl.map(l=>`<div class="lead-card" onclick="openEdit('lead','${l.id}')"><div class="lc-name">${l.name}</div><div class="lc-co">${l.company||''}</div>${l.value?`<div class="lc-val">${curr(l.value)}</div>`:''}<div class="lc-who">👤 ${l.owner||'—'}</div></div>`).join('')||'<div style="color:var(--muted2);font-size:10px;text-align:center;padding:5px">Empty</div>'}</div></div>`;
+    }).join('')}</div>`;
+  } else {
+    const tb=document.getElementById('leads-tbody'); if(!tb)return;
+    tb.innerHTML=C.leads.length?C.leads.map(l=>`<tr><td><div style="font-weight:600;font-size:12px">${l.name}</div></td><td style="font-size:12px">${l.company||'—'}</td><td>${leadTypeBadge(l.lead_type)}</td><td>${stageBadge(l.stage)}</td><td style="color:var(--success);font-weight:700;font-size:12px">${curr(l.value)}</td><td style="font-size:11px">${l.owner||'—'}</td><td><button class="btn btn-ghost btn-xs" onclick="openEdit('lead','${l.id}')">Edit</button></td></tr>`).join(''):`<tr><td colspan="7"><div class="empty"><div class="empty-icon">🎯</div><h3>No leads</h3></div></td></tr>`;
+  }
+}
+
+// ── TALENT ─────────────────────────────────────
+let tFilt='all';
+function ftalent(f,el){ tFilt=f; document.querySelectorAll('#page-talent .ftab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); renderTalent(); }
+function renderTalent(){
+  let rows=C.talent; if(tFilt!=='all') rows=rows.filter(t=>t.category===tFilt);
+  const tb=document.getElementById('talent-tbody'); if(!tb)return;
+  tb.innerHTML=rows.length?rows.map(t=>`<tr><td><div class="flex gap-8"><div class="av ${avc(t.name)}" style="width:28px;height:28px">${ini(t.name)}</div><div><div style="font-weight:600;font-size:12px">${t.name}</div>${t.email?`<div style="font-size:10px"><a href="mailto:${t.email}">${t.email}</a></div>`:''}</div></div></td><td>${catBadge(t.category)}</td><td style="font-size:11px;color:var(--muted)">${t.skills||'—'}</td><td style="font-size:12px">${t.location||'—'}</td><td>${statusBadge(t.status)}</td><td><button class="btn btn-ghost btn-xs" onclick="openEdit('talent','${t.id}')">Edit</button></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty"><div class="empty-icon">⭐</div><h3>No talent yet</h3></div></td></tr>`;
+}
+
+// ── PROJECTS ───────────────────────────────────
+let pFilt='all';
+function fproj(f,el){ pFilt=f; document.querySelectorAll('#page-projects .ftab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); renderProjects(); }
+function renderProjects(){
+  let rows=C.projects; if(pFilt!=='all') rows=rows.filter(p=>p.type===pFilt);
+  const tb=document.getElementById('projects-tbody'); if(!tb)return;
+  tb.innerHTML=rows.length?rows.map(p=>`<tr onclick="openEdit('project','${p.id}')" style="cursor:pointer"><td><div style="font-weight:700;font-size:12px">${p.name}</div></td><td>${projTypeBadge(p.type)}</td><td style="font-size:11px;color:var(--muted)">${p.owner||'—'}</td><td>${statusBadge(p.status)}</td><td style="font-size:11px;color:var(--muted)">${(p.notes||'').slice(0,50)}${(p.notes||'').length>50?'…':''}</td><td><button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openEdit('project','${p.id}')">Edit</button></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty"><div class="empty-icon">🎬</div><h3>No projects yet</h3><p>Add your shows, client work, and personal brands</p></div></td></tr>`;
+}
+
+// ── EVENTS ─────────────────────────────────────
+let eFilt='all';
+function fevents(f,el){ eFilt=f; document.querySelectorAll('#page-events .ftab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); renderEvents(); }
+function renderEvents(){
+  let rows=C.events; if(eFilt!=='all') rows=rows.filter(e=>e.type===eFilt);
+  rows=[...rows].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const tb=document.getElementById('events-tbody'); if(!tb)return;
+  tb.innerHTML=rows.length?rows.map(e=>`<tr><td><div style="font-weight:600;font-size:12px">${e.name}</div>${e.notes?`<div style="font-size:10px;color:var(--muted)">${e.notes.slice(0,50)}</div>`:''}</td><td><span class="badge b-gold">${e.type}</span></td><td style="font-size:11px;white-space:nowrap">${fmtDate(e.date)}</td><td style="font-size:12px">${e.location||'—'}</td><td>${statusBadge(e.status)}</td><td><button class="btn btn-ghost btn-xs" onclick="openEdit('event','${e.id}')">Edit</button></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty"><div class="empty-icon">📅</div><h3>No events yet</h3></div></td></tr>`;
+}
+
+// ── MODAL ──────────────────────────────────────
+let MM=null;
+function openAdd(){
+  const m={dashboard:'contact',contacts:'contact',leads:'lead',talent:'talent',projects:'project',events:'event'};
+  const t=m[curPage]||'contact';
+  if(t==='contact') openContactModal();
+  else if(t==='lead') openLeadModal();
+  else if(t==='talent') openTalentModal();
+  else if(t==='project') openProjectModal();
+  else if(t==='event') openEventModal();
+}
+function openEdit(type,id){
+  const src={contact:C.contacts,lead:C.leads,talent:C.talent,project:C.projects,event:C.events};
+  const rec=src[type]?.find(x=>x.id===id);
+  if(!rec)return;
+  if(type==='contact') openContactModal(rec);
+  else if(type==='lead') openLeadModal(rec);
+  else if(type==='talent') openTalentModal(rec);
+  else if(type==='project') openProjectModal(rec);
+  else if(type==='event') openEventModal(rec);
+}
+function openM(title,body,meta){ MM=meta; document.getElementById('modal-title').textContent=title; document.getElementById('modal-body').innerHTML=body; document.getElementById('modal').style.display='flex'; }
+function closeModal(){ document.getElementById('modal').style.display='none'; MM=null; }
+function closeMBG(e){ if(e.target.id==='modal') closeModal(); }
+async function doSave(){
+  const btn=document.getElementById('modal-save'); btn.textContent='Saving...'; btn.disabled=true;
+  try{
+    if(MM?.type==='contact') await saveContact();
+    else if(MM?.type==='lead') await saveLead();
+    else if(MM?.type==='talent') await saveTalentItem();
+    else if(MM?.type==='project') await saveProject();
+    else if(MM?.type==='event') await saveEvent();
+    else if(MM?.type==='custom_field') await saveCF();
+  }finally{ btn.textContent='Save'; btn.disabled=false; }
+}
+
+// ── PROJECT DROPDOWN HELPER ────────────────────
+function projDropdown(selected=''){
+  return `<select class="fselect" id="f-project_id"><option value="">— No project —</option>${C.projects.map(p=>`<option value="${p.id}" ${selected===p.id?'selected':''}>${p.name}</option>`).join('')}</select>`;
+}
+
+// ── CUSTOM FIELDS HELPERS ──────────────────────
+function cfInputs(section, existing={}){
+  const fields=customFields[section]||[];
+  if(!fields.length) return '';
+  return `<hr class="fdivider"/>${fields.map(f=>{
+    const val=existing?.meta?.[f.id]||'';
+    if(f.type==='dropdown') return `<div class="fg"><label class="flabel">${f.label}</label><select class="fselect" id="cf_${f.id}"><option value="">—</option>${(f.options||[]).map(o=>`<option ${val===o?'selected':''}>${o}</option>`).join('')}</select></div>`;
+    if(f.type==='date') return `<div class="fg"><label class="flabel">${f.label}</label><input class="finput" id="cf_${f.id}" type="date" value="${val}"/></div>`;
+    if(f.type==='number') return `<div class="fg"><label class="flabel">${f.label}</label><input class="finput" id="cf_${f.id}" type="number" value="${val}" placeholder="0"/></div>`;
+    return `<div class="fg"><label class="flabel">${f.label}</label><input class="finput" id="cf_${f.id}" value="${val}" placeholder="${f.label}"/></div>`;
+  }).join('')}`;
+}
+function cfVals(section){
+  const fields=customFields[section]||[];
+  const meta={};
+  fields.forEach(f=>{ const el=document.getElementById('cf_'+f.id); if(el) meta[f.id]=el.value; });
+  return meta;
+}
+function renderCFValues(section,rec){
+  const fields=customFields[section]||[];
+  if(!fields.length||!rec.meta) return '';
+  const rows=fields.filter(f=>rec.meta[f.id]).map(f=>`<div class="dfield"><div class="dfield-label">${f.label}</div><div class="dfield-val">${rec.meta[f.id]}</div></div>`);
+  return rows.join('');
+}
+
+// ── CONTACT MODAL ──────────────────────────────
+function openContactModal(ex){
+  const c=ex||{};
+  openM(ex?'Edit Contact':'Add Contact',`
+    <div class="frow">
+      <div class="fg"><label class="flabel">Full Name *</label><input class="finput" id="f-name" value="${c.name||''}" placeholder="Jordan Lee"/></div>
+      <div class="fg"><label class="flabel">Company</label><input class="finput" id="f-company" value="${c.company||''}" placeholder="Bright Agency"/></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Role / Title</label><input class="finput" id="f-role" value="${c.role||''}" placeholder="Creative Director"/></div>
+      <div class="fg"><label class="flabel">Type</label><select class="fselect" id="f-type">${['Client','Partner','Press','Talent','Other'].map(t=>`<option ${c.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Email</label><input class="finput" id="f-email" value="${c.email||''}" type="email" placeholder="email@domain.com"/></div>
+      <div class="fg"><label class="flabel">Phone</label><input class="finput" id="f-phone" value="${c.phone||''}" placeholder="+44 7700 000000"/></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Status</label><select class="fselect" id="f-status">${['Active','Warm','Cold','Inactive'].map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="fg"><label class="flabel">Project / Show</label>${projDropdown(c.project_id)}</div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Follow-up Date</label><input class="finput" id="f-followup_date" value="${c.followup_date||''}" type="date"/></div>
+      <div class="fg"><label class="flabel">Follow-up Note</label><input class="finput" id="f-followup_note" value="${c.followup_note||''}" placeholder="What to follow up on..."/></div>
+    </div>
+    <div class="fg"><label class="flabel">Notes</label><textarea class="ftextarea" id="f-notes" placeholder="How you met, what they do, follow-up thoughts...">${c.notes||''}</textarea></div>
+    ${cfInputs('contacts',c)}
+    ${ex?`<button class="btn btn-danger btn-xs" onclick="delRecord('contact','${ex.id}');closeModal()">Delete contact</button>`:''}
+  `,{type:'contact',action:ex?'edit':'add',id:c.id});
+}
+
+async function saveContact(){
+  const name=document.getElementById('f-name').value.trim(); if(!name){toast('Name is required');return;}
+  const entry={id:MM.id||uid(),name,company:document.getElementById('f-company').value.trim(),role:document.getElementById('f-role').value.trim(),type:document.getElementById('f-type').value,email:document.getElementById('f-email').value.trim(),phone:document.getElementById('f-phone').value.trim(),status:document.getElementById('f-status').value,project_id:document.getElementById('f-project_id').value,notes:document.getElementById('f-notes').value.trim(),followup_date:document.getElementById('f-followup_date').value,followup_note:document.getElementById('f-followup_note').value.trim(),meta:cfVals('contacts'),created:MM.action==='add'?new Date().toISOString():(C.contacts.find(c=>c.id===MM.id)?.created||new Date().toISOString())};
+  if(MM.action==='add'){await dbIns('contacts',entry);C.contacts.unshift(entry);}
+  else{await dbUpd('contacts',entry.id,entry);const i=C.contacts.findIndex(c=>c.id===entry.id);if(i>=0)C.contacts[i]=entry;}
+  updateCounts();closeModal();renderPage(curPage);toast(`✓ ${name} ${MM.action==='add'?'added':'updated'}`,'success');
+}
+
+// ── LEAD MODAL ─────────────────────────────────
+function openLeadModal(ex){
+  const l=ex||{};
+  openM(ex?'Edit Lead':'Add Lead',`
+    <div class="frow">
+      <div class="fg"><label class="flabel">Lead Name *</label><input class="finput" id="f-name" value="${l.name||''}" placeholder="Brand Deal — Neon Drinks"/></div>
+      <div class="fg"><label class="flabel">Company</label><input class="finput" id="f-company" value="${l.company||''}" placeholder="Neon Drinks"/></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Lead Type</label><select class="fselect" id="f-lead_type">${['Brand Deal','Client Project','Sponsorship','New Business','Other'].map(t=>`<option ${l.lead_type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="fg"><label class="flabel">Value (£)</label><input class="finput" id="f-value" value="${l.value||''}" placeholder="5000" type="number"/></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Stage</label><select class="fselect" id="f-stage">${STAGES.map(s=>`<option ${l.stage===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="fg"><label class="flabel">Owner</label><select class="fselect" id="f-owner">${['Hayz','Eslea','Both'].map(o=>`<option ${l.owner===o?'selected':''}>${o}</option>`).join('')}</select></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Contact Name</label><input class="finput" id="f-contact" value="${l.contact||''}" placeholder="Jamie Neon"/></div>
+      <div class="fg"><label class="flabel">Project / Show</label>${projDropdown(l.project_id)}</div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Follow-up Date</label><input class="finput" id="f-followup_date" value="${l.followup_date||''}" type="date"/></div>
+      <div class="fg"><label class="flabel">Follow-up Note</label><input class="finput" id="f-followup_note" value="${l.followup_note||''}" placeholder="What to follow up on..."/></div>
+    </div>
+    <div class="fg"><label class="flabel">Notes</label><textarea class="ftextarea" id="f-notes" placeholder="Context, deliverables, next steps...">${l.notes||''}</textarea></div>
+    ${cfInputs('leads',l)}
+    ${ex?`<button class="btn btn-danger btn-xs" onclick="delRecord('lead','${ex.id}');closeModal()">Delete lead</button>`:''}
+  `,{type:'lead',action:ex?'edit':'add',id:l.id});
+}
+
+async function saveLead(){
+  const name=document.getElementById('f-name').value.trim(); if(!name){toast('Lead name is required');return;}
+  const entry={id:MM.id||uid(),name,company:document.getElementById('f-company').value.trim(),lead_type:document.getElementById('f-lead_type').value,value:document.getElementById('f-value').value.trim(),stage:document.getElementById('f-stage').value,owner:document.getElementById('f-owner').value,contact:document.getElementById('f-contact').value.trim(),project_id:document.getElementById('f-project_id').value,notes:document.getElementById('f-notes').value.trim(),followup_date:document.getElementById('f-followup_date').value,followup_note:document.getElementById('f-followup_note').value.trim(),meta:cfVals('leads'),created:MM.action==='add'?new Date().toISOString():(C.leads.find(l=>l.id===MM.id)?.created||new Date().toISOString())};
+  if(MM.action==='add'){await dbIns('leads',entry);C.leads.unshift(entry);}
+  else{await dbUpd('leads',entry.id,entry);const i=C.leads.findIndex(l=>l.id===entry.id);if(i>=0)C.leads[i]=entry;}
+  updateCounts();closeModal();renderPage(curPage);toast(`✓ "${name}" saved`,'success');
+  // Push to ClickUp async (don't block UI)
+  syncLeadToClickUp(entry, MM.action==='add').catch(()=>{});
+}
+
+// ── TALENT MODAL ───────────────────────────────
+function openTalentModal(ex){
+  const t=ex||{};
+  openM(ex?'Edit Talent':'Add Talent',`
+    <div class="frow">
+      <div class="fg"><label class="flabel">Name *</label><input class="finput" id="f-name" value="${t.name||''}" placeholder="Zara Moon"/></div>
+      <div class="fg"><label class="flabel">Category</label><select class="fselect" id="f-category">${['Actor','Musician','Designer','Potential Hire','Presenter','Other'].map(c=>`<option ${t.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Email</label><input class="finput" id="f-email" value="${t.email||''}" type="email" placeholder="zara@email.com"/></div>
+      <div class="fg"><label class="flabel">Location</label><input class="finput" id="f-location" value="${t.location||''}" placeholder="London, Remote..."/></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Status</label><select class="fselect" id="f-status">${['Available','Interested','Booked','Inactive'].map(s=>`<option ${t.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <div class="fg"><label class="flabel">Project / Show</label>${projDropdown(t.project_id)}</div>
+    </div>
+    <div class="fg"><label class="flabel">Skills / Specialties</label><input class="finput" id="f-skills" value="${t.skills||''}" placeholder="Vocalist, songwriter, indie/soul"/></div>
+    <div class="fg"><label class="flabel">Notes</label><textarea class="ftextarea" id="f-notes" placeholder="How you found them, project ideas, rate...">${t.notes||''}</textarea></div>
+    ${cfInputs('talent',t)}
+    ${ex?`<button class="btn btn-danger btn-xs" onclick="delRecord('talent','${ex.id}');closeModal()">Delete</button>`:''}
+  `,{type:'talent',action:ex?'edit':'add',id:t.id});
+}
+
+async function saveTalentItem(){
+  const name=document.getElementById('f-name').value.trim(); if(!name){toast('Name is required');return;}
+  const entry={id:MM.id||uid(),name,category:document.getElementById('f-category').value,email:document.getElementById('f-email').value.trim(),location:document.getElementById('f-location').value.trim(),status:document.getElementById('f-status').value,project_id:document.getElementById('f-project_id').value,skills:document.getElementById('f-skills').value.trim(),notes:document.getElementById('f-notes').value.trim(),meta:cfVals('talent'),created:MM.action==='add'?new Date().toISOString():(C.talent.find(t=>t.id===MM.id)?.created||new Date().toISOString())};
+  if(MM.action==='add'){await dbIns('talent',entry);C.talent.unshift(entry);}
+  else{await dbUpd('talent',entry.id,entry);const i=C.talent.findIndex(t=>t.id===entry.id);if(i>=0)C.talent[i]=entry;}
+  updateCounts();closeModal();renderPage(curPage);toast(`✓ ${name} saved`,'success');
+}
+
+// ── PROJECT MODAL ──────────────────────────────
+function openProjectModal(ex){
+  const p=ex||{};
+  openM(ex?'Edit Project':'Add Show or Project',`
+    <div class="frow">
+      <div class="fg"><label class="flabel">Name *</label><input class="finput" id="f-name" value="${p.name||''}" placeholder="The Perfume Podcast"/></div>
+      <div class="fg"><label class="flabel">Type</label><select class="fselect" id="f-type">${['Show','Client','Personal Brand','Campaign','Other'].map(t=>`<option ${p.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Owner</label><select class="fselect" id="f-owner">${['Hayz','Eslea','Both','AWD'].map(o=>`<option ${p.owner===o?'selected':''}>${o}</option>`).join('')}</select></div>
+      <div class="fg"><label class="flabel">Status</label><select class="fselect" id="f-status">${['Live','In Progress','Potential','Paused','Complete'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg"><label class="flabel">Notes</label><textarea class="ftextarea" id="f-notes" placeholder="What this is, goals, context...">${p.notes||''}</textarea></div>
+    ${cfInputs('projects',p)}
+    ${ex?`<button class="btn btn-danger btn-xs" onclick="delRecord('project','${ex.id}');closeModal()">Delete project</button>`:''}
+  `,{type:'project',action:ex?'edit':'add',id:p.id});
+}
+
+async function saveProject(){
+  const name=document.getElementById('f-name').value.trim(); if(!name){toast('Name is required');return;}
+  const entry={id:MM.id||uid(),name,type:document.getElementById('f-type').value,owner:document.getElementById('f-owner').value,status:document.getElementById('f-status').value,notes:document.getElementById('f-notes').value.trim(),meta:cfVals('projects'),created:MM.action==='add'?new Date().toISOString():(C.projects.find(p=>p.id===MM.id)?.created||new Date().toISOString())};
+  if(MM.action==='add'){await dbIns('projects',entry);C.projects.unshift(entry);}
+  else{await dbUpd('projects',entry.id,entry);const i=C.projects.findIndex(p=>p.id===entry.id);if(i>=0)C.projects[i]=entry;}
+  updateCounts();closeModal();renderPage(curPage);toast(`✓ ${name} saved`,'success');
+}
+
+// ── EVENT MODAL ────────────────────────────────
+function openEventModal(ex){
+  const e=ex||{};
+  openM(ex?'Edit Event':'Add Event',`
+    <div class="frow">
+      <div class="fg"><label class="flabel">Event Name *</label><input class="finput" id="f-name" value="${e.name||''}" placeholder="Creative Mornings NYC"/></div>
+      <div class="fg"><label class="flabel">Type</label><select class="fselect" id="f-type">${['Networking','Show','Conference','Podcast','Festival','Other'].map(t=>`<option ${e.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Date</label><input class="finput" id="f-date" value="${e.date||''}" type="date"/></div>
+      <div class="fg"><label class="flabel">Location</label><input class="finput" id="f-location" value="${e.location||''}" placeholder="New York, Online..."/></div>
+    </div>
+    <div class="fg"><label class="flabel">Status</label><select class="fselect" id="f-status">${['Potential','Going','Attended','Cancelled'].map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="fg"><label class="flabel">Notes</label><textarea class="ftextarea" id="f-notes" placeholder="Why this matters, who to meet...">${e.notes||''}</textarea></div>
+    ${cfInputs('events',e)}
+    ${ex?`<button class="btn btn-danger btn-xs" onclick="delRecord('event','${ex.id}');closeModal()">Delete</button>`:''}
+  `,{type:'event',action:ex?'edit':'add',id:e.id});
+}
+
+async function saveEvent(){
+  const name=document.getElementById('f-name').value.trim(); if(!name){toast('Event name is required');return;}
+  const entry={id:MM.id||uid(),name,type:document.getElementById('f-type').value,date:document.getElementById('f-date').value,location:document.getElementById('f-location').value.trim(),status:document.getElementById('f-status').value,notes:document.getElementById('f-notes').value.trim(),meta:cfVals('events'),created:MM.action==='add'?new Date().toISOString():(C.events.find(e=>e.id===MM.id)?.created||new Date().toISOString())};
+  if(MM.action==='add'){await dbIns('events',entry);C.events.unshift(entry);}
+  else{await dbUpd('events',entry.id,entry);const i=C.events.findIndex(e=>e.id===entry.id);if(i>=0)C.events[i]=entry;}
+  updateCounts();closeModal();renderPage(curPage);toast(`✓ ${name} saved`,'success');
+}
+
+// ── DELETE ─────────────────────────────────────
+async function delRecord(type,id){
+  if(!confirm('Delete this record? Cannot be undone.'))return;
+  const tbl={contact:'contacts',lead:'leads',talent:'talent',project:'projects',event:'events'}[type];
+  await dbDel(tbl,id); C[tbl]=C[tbl].filter(x=>x.id!==id);
+  updateCounts();
+  if(type==='contact'){showContList();renderContacts();}
+  else renderPage(curPage);
+  toast('Deleted');
+}
+
+// ── SEARCH ─────────────────────────────────────
+function doSearch(q){
+  if(!q.trim()){renderPage(curPage);return;}
+  const lq=q.toLowerCase();
+  if(curPage==='contacts') renderContacts(C.contacts.filter(c=>[c.name,c.company,c.role,c.email,c.notes].some(f=>f&&f.toLowerCase().includes(lq))));
+  else if(curPage==='talent'){ const tb=document.getElementById('talent-tbody'); if(!tb)return; const m=C.talent.filter(t=>[t.name,t.skills,t.email,t.notes].some(f=>f&&f.toLowerCase().includes(lq))); tb.innerHTML=m.map(t=>`<tr><td><div class="flex gap-8"><div class="av ${avc(t.name)}" style="width:28px;height:28px">${ini(t.name)}</div><div style="font-weight:600;font-size:12px">${t.name}</div></div></td><td>${catBadge(t.category)}</td><td style="font-size:11px;color:var(--muted)">${t.skills||'—'}</td><td style="font-size:12px">${t.location||'—'}</td><td>${statusBadge(t.status)}</td><td><button class="btn btn-ghost btn-xs" onclick="openEdit('talent','${t.id}')">Edit</button></td></tr>`).join(''); }
+}
+
+// ── CUSTOM FIELDS SETTINGS ─────────────────────
+function showStab(id,el){ document.querySelectorAll('.stab').forEach(s=>s.classList.remove('active')); document.querySelectorAll('.stab-panel').forEach(s=>s.classList.remove('active')); el.classList.add('active'); document.getElementById('stab-'+id).classList.add('active'); if(id==='custom-fields') renderCFSettings(); if(id==='integrations') updateCuBadge(); }
+
+function renderCFSettings(){
+  const sections=['contacts','leads','talent','projects','events'];
+  const labels={contacts:'Contacts',leads:'Leads',talent:'Talent',projects:'Shows & Projects',events:'Events'};
+  const el=document.getElementById('cf-sections'); if(!el)return;
+  el.innerHTML=sections.map(s=>{
+    const fields=customFields[s]||[];
+    return `<div class="cf-section">
+      <div class="cf-section-title">${labels[s]}</div>
+      ${fields.length?fields.map(f=>`<div class="cf-field-row"><div class="cf-field-name">${f.label}</div><div class="cf-field-type">${f.type}</div><button class="btn btn-danger btn-xs" onclick="delCF('${s}','${f.id}')">Remove</button></div>`).join(''):'<div style="font-size:11px;color:var(--muted2);margin-bottom:8px">No custom fields yet</div>'}
+    </div>`;
+  }).join('');
+}
+
+function openAddFieldModal(){
+  const sections=['contacts','leads','talent','projects','events'];
+  openM('Add Custom Field',`
+    <div class="fg"><label class="flabel">Section</label><select class="fselect" id="cf-section">${sections.map(s=>`<option>${s}</option>`).join('')}</select></div>
+    <div class="fg"><label class="flabel">Field Label *</label><input class="finput" id="cf-label" placeholder="e.g. Budget, Source, Rate, Agent..."/></div>
+    <div class="fg"><label class="flabel">Field Type</label><select class="fselect" id="cf-type" onchange="toggleCFOptions(this.value)"><option value="text">Text</option><option value="number">Number</option><option value="date">Date</option><option value="dropdown">Dropdown</option></select></div>
+    <div class="fg" id="cf-options-wrap" style="display:none"><label class="flabel">Dropdown Options</label><input class="finput" id="cf-options" placeholder="Option 1, Option 2, Option 3 (comma separated)"/></div>
+  `,{type:'custom_field'});
+}
+
+function toggleCFOptions(v){ document.getElementById('cf-options-wrap').style.display=v==='dropdown'?'':'none'; }
+
+async function saveCF(){
+  const section=document.getElementById('cf-section').value;
+  const label=document.getElementById('cf-label').value.trim();
+  if(!label){toast('Field label is required');return;}
+  const type=document.getElementById('cf-type').value;
+  const optEl=document.getElementById('cf-options');
+  const field={id:'cf_'+uid(),label,type};
+  if(type==='dropdown'&&optEl.value) field.options=optEl.value.split(',').map(o=>o.trim()).filter(Boolean);
+  if(!customFields[section]) customFields[section]=[];
+  customFields[section].push(field);
+  await saveCustomFields();
+  closeModal();
+  renderCFSettings();
+  toast(`✓ "${label}" added to ${section}`,'success');
+}
+
+async function delCF(section,id){
+  if(!confirm('Remove this custom field? Values already saved in records will remain but won\'t be shown.'))return;
+  customFields[section]=(customFields[section]||[]).filter(f=>f.id!==id);
+  await saveCustomFields();
+  renderCFSettings();
+  toast('Field removed');
+}
+
+// ── EXPORT ─────────────────────────────────────
+function exportJSON(){
+  const blob=new Blob([JSON.stringify({...C,custom_fields:customFields,exported:new Date().toISOString()},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`awd-crm-${new Date().toISOString().slice(0,10)}.json`;a.click();
+  toast('✓ JSON exported','success');
+}
+
+function exportCSV(){
+  const tables=['contacts','leads','talent','projects','events'];
+  let csv='';
+  tables.forEach(t=>{
+    if(!C[t].length)return;
+    const cols=Object.keys(C[t][0]).filter(k=>k!=='meta'&&k!=='created');
+    csv+=`\n=== ${t.toUpperCase()} ===\n`;
+    csv+=cols.join(',')+'\n';
+    C[t].forEach(r=>{ csv+=cols.map(k=>{ const v=r[k]||''; return typeof v==='string'&&v.includes(',')? `"${v}"`:v; }).join(',')+'\n'; });
+  });
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`awd-crm-${new Date().toISOString().slice(0,10)}.csv`;a.click();
+  toast('✓ CSV exported','success');
+}
+
+async function doImport(){
+  const input=document.createElement('input');input.type='file';input.accept='.json';
+  input.onchange=async e=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=async ev=>{
+      try{
+        const d=JSON.parse(ev.target.result);
+        showLoading();
+        for(const t of['contacts','leads','talent','projects','events']){ if(d[t]?.length){ await db.from(t).upsert(d[t]); C[t]=d[t]; } }
+        if(d.custom_fields){ customFields={...customFields,...d.custom_fields}; await saveCustomFields(); }
+        updateCounts();hideLoading();renderPage(curPage);
+        toast('✓ Data imported','success');
+      }catch{hideLoading();toast('Invalid file');}
+    };reader.readAsText(file);
+  };input.click();
+}
+
+async function clearAll(){
+  if(!confirm('Delete ALL data? This is permanent and cannot be undone.'))return;
+  showLoading();
+  await Promise.all(['contacts','leads','talent','projects','events'].map(t=>db.from(t).delete().neq('id','__never__')));
+  ['contacts','leads','talent','projects','events'].forEach(k=>C[k]=[]);
+  updateCounts();hideLoading();renderPage(curPage);
+  toast('All data cleared');
+}
+
+// ── CLICKUP INTEGRATION ────────────────────────
+async function loadClickUpSettings(){
+  const {data}=await db.from('settings').select('value').eq('key','clickup_config').single();
+  if(data?.value){ cuToken=data.value.token||''; cuListId=data.value.list_id||''; }
+  updateCuBadge();
+}
+
+function updateCuBadge(){
+  const b=document.getElementById('cu-status-badge'); if(!b)return;
+  b.textContent=cuToken&&cuListId?'✓ Connected':'Not configured';
+  b.style.color=cuToken&&cuListId?'var(--success)':'var(--muted)';
+  const ti=document.getElementById('cu-token'); const li=document.getElementById('cu-list-id');
+  if(ti&&cuToken) ti.value=cuToken;
+  if(li&&cuListId) li.value=cuListId;
+}
+
+function cuTokenChanged(){ /* live feedback */ }
+
+async function saveClickUpSettings(){
+  const token=document.getElementById('cu-token').value.trim();
+  const listId=document.getElementById('cu-list-id').value.trim();
+  if(!token||!listId){toast('Enter both Token and List ID');return;}
+  await db.from('settings').upsert({key:'clickup_config',value:{token,list_id:listId}});
+  cuToken=token; cuListId=listId;
+  updateCuBadge();
+  toast('✓ ClickUp settings saved','success');
+}
+
+async function testClickUpConn(){
+  if(!cuToken){toast('Enter ClickUp API token first');return;}
+  const btn=document.getElementById('cu-test-btn'); btn.textContent='Testing...'; btn.disabled=true;
+  const data=await cuFetch('/user');
+  btn.textContent='Test Connection'; btn.disabled=false;
+  if(data?.user) toast(`✓ Connected as ${data.user.username||data.user.email}`,'success');
+  else toast('Connection failed — check your token');
+}
+
+async function cuFetch(path,opts={}){
+  if(!cuToken) return null;
+  try{
+    const r=await fetch(CU_API+path,{headers:{'Authorization':cuToken,'Content-Type':'application/json',...(opts.headers||{})},...opts});
+    if(!r.ok) return null;
+    return await r.json();
+  }catch{ return null; }
+}
+
+function cuStageToStatus(stage){
+  const m={New:'to do',Contacted:'in progress',Meeting:'in progress',Proposal:'review',Won:'complete',Lost:'closed'};
+  return m[stage]||'to do';
+}
+
+function cuStatusToStage(status){
+  const s=(status||'').toLowerCase();
+  if(s.includes('complete')||s.includes('done')||s.includes('won')) return 'Won';
+  if(s.includes('close')||s.includes('cancel')||s.includes('lost')) return 'Lost';
+  if(s.includes('review')||s.includes('proposal')) return 'Proposal';
+  if(s.includes('progress')||s.includes('meeting')) return 'Meeting';
+  if(s.includes('contact')) return 'Contacted';
+  return 'New';
+}
+
+// Push a CRM lead to ClickUp (create or update task)
+async function syncLeadToClickUp(lead,isNew){
+  if(!cuToken||!cuListId) return;
+  const desc=[
+    lead.company?`Company: ${lead.company}`:'',
+    lead.contact?`Contact: ${lead.contact}`:'',
+    lead.lead_type?`Type: ${lead.lead_type}`:'',
+    lead.value?`Value: \u00a3${lead.value}`:'',
+    lead.owner?`Owner: ${lead.owner}`:'',
+    lead.notes?`Notes:\n${lead.notes}`:''
+  ].filter(Boolean).join('\n');
+  const taskData={name:lead.name,description:desc,status:cuStageToStatus(lead.stage)};
+  const existingId=lead.meta?.clickup_task_id;
+  if(existingId&&!isNew){
+    await cuFetch(`/task/${existingId}`,{method:'PUT',body:JSON.stringify(taskData)});
+  } else {
+    const r=await cuFetch(`/list/${cuListId}/task`,{method:'POST',body:JSON.stringify(taskData)});
+    if(r?.id){
+      const updMeta={...(lead.meta||{}),clickup_task_id:r.id};
+      await dbUpd('leads',lead.id,{meta:updMeta});
+      const idx=C.leads.findIndex(l=>l.id===lead.id);
+      if(idx>=0) C.leads[idx].meta=updMeta;
+    }
+  }
+}
+
+// Pull tasks from ClickUp Leads list into CRM
+async function syncFromClickUp(){
+  if(!cuToken||!cuListId){toast('Set ClickUp Token + List ID in Integrations settings first');return;}
+  const btn=document.getElementById('cu-sync-btn'); if(btn){btn.textContent='Syncing...';btn.disabled=true;}
+  const data=await cuFetch(`/list/${cuListId}/task?include_closed=true&page=0`);
+  if(!data?.tasks){
+    if(btn){btn.textContent='\u2b07 Pull from ClickUp';btn.disabled=false;}
+    toast('ClickUp sync failed \u2014 check token / list ID'); return;
+  }
+  let added=0,updated=0;
+  for(const task of data.tasks){
+    const existing=C.leads.find(l=>l.meta?.clickup_task_id===task.id);
+    if(existing){
+      const newStage=cuStatusToStage(task.status?.status||'');
+      if(newStage&&newStage!==existing.stage){
+        await dbUpd('leads',existing.id,{stage:newStage});
+        const idx=C.leads.findIndex(l=>l.id===existing.id);
+        if(idx>=0) C.leads[idx].stage=newStage;
+        updated++;
+      }
+    } else {
+      const newLead={id:uid(),name:task.name,company:'',lead_type:'New Business',value:'',
+        stage:cuStatusToStage(task.status?.status||'New'),owner:'Hayz',contact:'',project_id:'',
+        notes:task.description||'',followup_date:'',followup_note:'',
+        meta:{clickup_task_id:task.id},created:new Date().toISOString()};
+      await dbIns('leads',newLead); C.leads.unshift(newLead); added++;
+    }
+  }
+  updateCounts(); renderPage(curPage);
+  if(btn){btn.textContent='\u2b07 Pull from ClickUp';btn.disabled=false;}
+  toast(`\u2713 Sync done \u2014 ${added} added, ${updated} updated`,'success');
+}
+
+// ── TOAST ──────────────────────────────────────
+let tTimer;
+function toast(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='flex';t.className=`toast${type?' '+type:''}`;
+  clearTimeout(tTimer);tTimer=setTimeout(()=>t.style.display='none',2800);
+}
+
+// ── INIT ───────────────────────────────────────
+(async()=>{
+  const {data:{session}}=await db.auth.getSession();
+  if(session)await boot();
+  db.auth.onAuthStateChange((event)=>{ if(event==='SIGNED_OUT'){document.getElementById('app').style.display='none';document.getElementById('login-screen').style.display='flex';} });
+})();
+</script>
+</body>
+</html>
